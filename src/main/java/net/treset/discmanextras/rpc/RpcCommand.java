@@ -1,6 +1,5 @@
 package net.treset.discmanextras.rpc;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.treset.servermanagementextender.wrapper.ManagementSchema;
 import dev.treset.servermanagementextender.wrapper.RpcMethodBuilder;
 import dev.treset.servermanagementextender.wrapper.ServerManagementInitialized;
@@ -39,22 +38,18 @@ public record RpcCommand(
 
     public static RpcCommand runCommand(MinecraftApi dispatcher, String command, ClientInfo remote) {
         DiscmanCommandOutput output = new DiscmanCommandOutput();
-        try {
-            DiscmanExtrasMod.getServerInstance().getCommands().getDispatcher().execute(
-                    command,
-                    new DiscmanCommandSource(
-                            output,
-                            Vec3.atCenterOf(DiscmanExtrasMod.getServerInstance().getRespawnData().pos()),
-                            Vec2.ZERO,
-                            DiscmanExtrasMod.getServerInstance().overworld(),
-                            PermissionSet.ALL_PERMISSIONS,
-                            Component.literal("Discman"),
-                            DiscmanExtrasMod.getServerInstance()
-                    )
-            );
-        } catch (CommandSyntaxException e) {
-            return RpcCommand.response(e.getMessage(), CommandStatus.FAILURE);
-        }
+        DiscmanExtrasMod.getServerInstance().getCommands().performPrefixedCommand(
+                new DiscmanCommandSource(
+                        output,
+                        Vec3.atCenterOf(DiscmanExtrasMod.getServerInstance().getRespawnData().pos()),
+                        Vec2.ZERO,
+                        DiscmanExtrasMod.getServerInstance().overworld(),
+                        PermissionSet.ALL_PERMISSIONS,
+                        Component.literal("Discman"),
+                        DiscmanExtrasMod.getServerInstance()
+                ),
+                command
+        );
         synchronized (output.getResponseLock()) {
             if(output.getResponse() == null) {
                 try {
